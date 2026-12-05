@@ -1,0 +1,20 @@
+# Compiled output
+out/
+out-test/
+*.class
+
+# IntelliJ IDEA files
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# Environment and secret files
+.env
+.env.*
+!.env.example
+
+# Temporary compile lists & OS files
+sources.txt
+.DS_Store
+Thumbs.db
