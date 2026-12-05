@@ -6,6 +6,7 @@ import event.AuditTrailListener;
 import event.ConsoleLogListener;
 import model.Priority;
 import model.SortStrategy;
+import model.Task;
 import model.TaskQuery;
 import model.TaskRequest;
 import parser.ParserFactory;
@@ -18,12 +19,16 @@ import service.PrioritySortStrategy;
 import service.TaskService;
 import service.TitleSortStrategy;
 import util.DateValidator;
+import util.SimpleJson;
 
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Application entry point supporting both a non-interactive end-to-end showcase
@@ -210,8 +215,28 @@ public class Main {
                     System.out.println("ConsoleLogListener detached.");
                 }
             }
+            case "12", "stats" -> printTaskStats(service);
             default -> System.out.println("Unknown command. Type 'help' to see available commands.");
         }
+    }
+
+    private static void printTaskStats(TaskService service) {
+        List<Task> all = service.listTasks();
+        int completed = 0;
+        int subtasks = 0;
+        int highPriority = 0;
+        for (Task task : all) {
+            if (task.isCompleted()) completed++;
+            if (task.getParentId() != null) subtasks++;
+            if (task.getPriority() == Priority.HIGH) highPriority++;
+        }
+        Map<String, Object> summary = new LinkedHashMap<>();
+        summary.put("total", all.size());
+        summary.put("completed", completed);
+        summary.put("pending", all.size() - completed);
+        summary.put("subtasks", subtasks);
+        summary.put("highPriority", highPriority);
+        System.out.println(SimpleJson.toPrettyJson(summary));
     }
 
     private static SortStrategy resolveSort(String sortStr) {
@@ -264,6 +289,7 @@ public class Main {
                   9 / breakdown  Break a parent task into subtasks
                   10 / delete    Delete a task (cascades to subtasks)
                   11 / events    View audit counts and toggle console listener
+                  12 / stats     Show summary task counts
                   0 / exit       Exit interactive CLI""");
     }
 
